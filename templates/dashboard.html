@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Mental Health Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 20px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body.light-mode {
+            background: linear-gradient(135deg, #F0F4F8 0%, #E8EDF2 100%);
+            color: #2d3748;
+        }
+
+        body.dark-mode {
+            background: #2e2b33;
+            color: #ffffff;
+        }
+
+        :root {
+            --midnight: #002c98;
+            --blueberry: #5c4adb;
+            --neutral-orange: #e4c0a2;
+            --light-blue: #bbddb2;
+        }
+
+        body.light-mode {
+            --primary-text: #2d3748;
+            --secondary-text: #718096;
+            --card-bg: #ffffff;
+            --card-shadow: rgba(107, 155, 209, 0.12);
+            --card-shadow-hover: rgba(107, 155, 209, 0.18);
+            --input-bg: #F7FAFC;
+            --button-primary-bg: linear-gradient(135deg, #6B9BD1 0%, #5A88BB 100%);
+            --button-secondary-bg: white;
+            --button-secondary-border: #E3EDF7;
+            --button-secondary-color: #6B9BD1;
+            --nav-hover-bg: linear-gradient(135deg, #E3EDF7 0%, #D8E6F3 100%);
+            --entry-bg: #F7FAFC;
+            --entry-hover-bg: #EDF4FA;
+            --feature-card-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        body.dark-mode {
+            --primary-text: #ffffff;
+            --secondary-text: rgba(255, 255, 255, 0.6);
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --card-shadow: rgba(0, 0, 0, 0.3);
+            --card-shadow-hover: rgba(0, 0, 0, 0.4);
+            --input-bg: rgba(255, 255, 255, 0.05);
+            --button-primary-bg: linear-gradient(135deg, var(--blueberry) 0%, var(--midnight) 100%);
+            --button-secondary-bg: rgba(255, 255, 255, 0.1);
+            --button-secondary-border: var(--light-blue);
+            --button-secondary-color: var(--light-blue);
+            --nav-hover-bg: rgba(92, 74, 219, 0.1);
+            --entry-bg: rgba(255, 255, 255, 0.03);
+            --entry-hover-bg: rgba(255, 255, 255, 0.06);
+            --feature-card-bg: linear-gradient(135deg, var(--blueberry) 0%, var(--midnight) 100%);
+        }
+
+        /* FIX: Removed duplicate .container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding: 0 20px;
+        }
+
+        .welcome-text h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary-text);
+            margin-bottom: 4px;
+        }
+
+        .welcome-text p {
+            font-size: 16px;
+            color: var(--secondary-text);
+        }
+
+        .header-right {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+
+        /* ── Unified header button base ─────────────────── */
+        .therapist-btn,
+        .theme-toggle,
+        .logout-btn {
+            height: 44px;
+            padding: 0 18px;
+            border-radius: 12px;
+            border: 2px solid;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .therapist-btn {
+            background: var(--button-secondary-bg);
+            color: var(--button-secondary-color);
+            border-color: var(--button-secondary-border);
+        }
+        .therapist-btn:hover {
+            background: var(--button-secondary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+        body.dark-mode .therapist-btn:hover { color: #2e2b33; }
+
+        .theme-toggle {
+            background: var(--button-secondary-bg);
+            color: var(--button-secondary-color);
+            border-color: var(--button-secondary-border);
+        }
+        body.dark-mode .theme-toggle { box-shadow: 0 4px 15px rgba(92, 74, 219, 0.2); }
+        body.light-mode .theme-toggle { box-shadow: 0 4px 15px rgba(107, 155, 209, 0.2); }
+        .theme-toggle:hover { transform: translateY(-2px); }
+
+        .logout-btn {
+            background: var(--button-secondary-bg);
+            color: #fc8181;
+            border-color: #fc8181;
+        }
+        .logout-btn:hover {
+            background: #fc8181;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Mascot Section */
+        .mascot-section {
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 40px 20px;
+            height: 380px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mascot-container {
+            display: inline-block;
+            position: relative;
+            width: 280px;
+            height: 280px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .mascot-shadow {
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 15px;
+            background: radial-gradient(ellipse, rgba(0,0,0,0.15) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        /* FIX: Removed duplicate @keyframes float */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes blink {
+            0%, 90%, 100% { opacity: 1; }
+            95% { opacity: 0; }
+        }
+
+        .greeting-text {
+            font-size: 18px;
+            color: var(--secondary-text);
+            margin-top: 16px;
+        }
+
+        .nav-bar {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 30px var(--card-shadow);
+        }
+
+        .nav-icons {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+        }
+
+        .nav-item {
+            background: var(--input-bg);
+            border-radius: 20px;
+            padding: 24px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item:hover {
+            transform: translateY(-4px);
+            border-color: var(--blueberry);
+            background: var(--nav-hover-bg);
+        }
+
+        .nav-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .nav-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary-text);
+        }
+
+        /* Help Your Loved Ones Card */
+        .help-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 32px 40px;
+            margin-bottom: 32px;
+            box-shadow: 0 8px 30px var(--card-shadow);
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .help-card {
+            border: 2px solid #E3EDF7;
+        }
+
+        body.dark-mode .help-card {
+            border: 2px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .help-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .help-card-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary-text);
+        }
+
+        .help-card-subtitle {
+            font-size: 14px;
+            color: var(--secondary-text);
+            margin-bottom: 24px;
+        }
+
+        .help-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .help-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 18px 24px;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 15px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .help-btn-icon {
+            font-size: 22px;
+        }
+
+        .help-btn.depression {
+            background: linear-gradient(135deg, #667eea 0%, #5a67d8 100%);
+            color: white;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.35);
+        }
+
+        .help-btn.depression:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 28px rgba(102, 126, 234, 0.5);
+        }
+
+        .help-btn.panic {
+            background: linear-gradient(135deg, #f093fb 0%, #d53f8c 100%);
+            color: white;
+            box-shadow: 0 4px 20px rgba(213, 63, 140, 0.35);
+        }
+
+        .help-btn.panic:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 28px rgba(213, 63, 140, 0.5);
+        }
+
+        .affirmation-card {
+            background: var(--feature-card-bg);
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 32px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.light-mode .affirmation-card {
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+        }
+
+        body.dark-mode .affirmation-card {
+            box-shadow: 0 10px 40px rgba(92, 74, 219, 0.3);
+        }
+
+        .affirmation-card h2 {
+            font-size: 18px;
+            color: white;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        .mood-emoji {
+            font-size: 5rem;
+            margin: 20px 0;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .mood-label {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 15px 0;
+            color: white;
+        }
+
+        .mood-note-display {
+            font-size: 0.95rem;
+            font-style: italic;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 12px;
+            margin: 15px 0;
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        .no-data-text {
+            font-size: 1.2rem;
+            margin: 20px 0;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .action-btn-inline {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .action-btn-inline:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(1.05);
+        }
+
+        .action-btn-inline.primary {
+            background: white;
+            color: #667eea;
+        }
+
+        body.dark-mode .action-btn-inline.primary {
+            color: var(--blueberry);
+        }
+
+        .action-btn-inline.primary:hover {
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 28px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 8px 30px var(--card-shadow);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px var(--card-shadow-hover);
+        }
+
+        .stat-icon {
+            font-size: 36px;
+            margin-bottom: 12px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--secondary-text);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            background: var(--button-primary-bg);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-description {
+            margin: 15px 0;
+            color: var(--secondary-text);
+            font-size: 14px;
+        }
+
+        .assessment-scores p {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--input-bg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--primary-text);
+            margin: 0;
+        }
+
+        .assessment-scores p:last-child {
+            border-bottom: none;
+        }
+
+        .score-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: var(--button-primary-bg);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .assessment-date {
+            color: var(--secondary-text);
+            font-size: 0.9rem;
+            margin-top: 15px;
+        }
+
+        .action-btn {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 12px 24px;
+            background: var(--button-primary-bg);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        body.light-mode .action-btn {
+            box-shadow: 0 4px 15px rgba(107, 155, 209, 0.3);
+        }
+
+        body.dark-mode .action-btn {
+            box-shadow: 0 4px 15px rgba(92, 74, 219, 0.3);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .action-btn.secondary {
+            background: var(--button-secondary-bg);
+            color: var(--button-secondary-color);
+            border: 2px solid var(--button-secondary-border);
+        }
+
+        .action-btn.secondary:hover {
+            background: var(--button-secondary-color);
+            color: var(--card-bg);
+        }
+
+        .action-btn.success {
+            background: linear-gradient(135deg, #A8D5BA 0%, #93C9A8 100%);
+            box-shadow: 0 4px 15px rgba(168, 213, 186, 0.3);
+        }
+
+        .content-section {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 30px var(--card-shadow);
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary-text);
+            margin-bottom: 24px;
+        }
+
+        .mood-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .mood-timeline::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .mood-timeline::-webkit-scrollbar-track {
+            background: var(--input-bg);
+            border-radius: 10px;
+        }
+
+        .mood-timeline::-webkit-scrollbar-thumb {
+            background: rgba(92, 74, 219, 0.4);
+            border-radius: 10px;
+        }
+
+        .mood-entry {
+            background: var(--entry-bg);
+            border-radius: 16px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .mood-entry:hover {
+            background: var(--entry-hover-bg);
+            transform: translateX(8px);
+        }
+
+        .mood-entry-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .mood-entry-date {
+            font-weight: 600;
+            color: var(--primary-text);
+            font-size: 15px;
+        }
+
+        .mood-badge {
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .mood-entry-note {
+            margin: 10px 0 0 0;
+            color: var(--secondary-text);
+            font-style: italic;
+            line-height: 1.5;
+        }
+
+        .footer-message {
+            text-align: center;
+            margin-top: 40px;
+            color: var(--secondary-text);
+            font-size: 0.95rem;
+        }
+
+        /* FIX: Added missing closing brace for @media block */
+        @media (max-width: 768px) {
+            .header {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            .welcome-text { flex: 1 1 100%; }
+
+            .header-right {
+                flex: 1 1 100%;
+                justify-content: flex-end;
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+
+            .therapist-btn,
+            .logout-btn {
+                flex: 1 1 auto;
+                justify-content: center;
+                font-size: 13px;
+                padding: 0 12px;
+            }
+
+            .nav-icons {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .help-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header-right {
+                gap: 6px;
+            }
+
+            .therapist-btn span,
+            .logout-btn {
+                font-size: 12px;
+            }
+
+            .therapist-btn,
+            .logout-btn {
+                padding: 0 10px;
+                height: 40px;
+            }
+
+            .theme-toggle {
+                height: 40px;
+                width: 40px;
+            }
+        }
+    </style>
+</head>
+<body class="light-mode">
+    <!-- FIX: Container div now correctly wraps ALL content -->
+    <div class="container">
+        <div class="header">
+            <div class="welcome-text">
+                <h1>👋 Welcome, {{ session.name }}!</h1>
+                <p>How are you feeling today?</p>
+            </div>
+            <div class="header-right">
+                <button class="therapist-btn" onclick="window.location.href='{{ url_for('therapist_finder') }}'" title="Find Therapist">
+                    🩺 Find Therapists
+                </button>
+                <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+                    <span id="theme-icon">🌙</span>
+                </button>
+                <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+            </div>
+        </div>
+
+        <!-- Mascot Section -->
+        <div class="mascot-section">
+            <div class="mascot-container">
+                <!-- FIX: Backslash replaced with url_for for proper Flask static path -->
+                <img src="{{ url_for('static', filename='images/emotions.gif') }}" alt="Happy mascot" style="width: 100%; height: 100%; object-fit: contain;">
+                <div class="mascot-shadow"></div>
+            </div>
+        </div>
+
+        <div class="nav-bar">
+            <div class="nav-icons">
+                <div class="nav-item" onclick="window.location.href='{{ url_for('mental_health_assessment') }}'">
+                    <span class="nav-icon">📋</span>
+                    <div class="nav-label">DASS Test</div>
+                </div>
+                <div class="nav-item" onclick="window.location.href='{{ url_for('gratitude_journal') }}'">
+                    <span class="nav-icon">📖</span>
+                    <div class="nav-label">Gratitude Journal</div>
+                </div>
+                <div class="nav-item" onclick="window.location.href='{{ url_for('chatbot') }}'">
+                    <span class="nav-icon">💬</span>
+                    <div class="nav-label">AI Chatbot</div>
+                </div>
+                <div class="nav-item" onclick="window.location.href='{{ url_for('log_mood') }}'">
+                    <span class="nav-icon">📊</span>
+                    <div class="nav-label">Mood Tracker</div>
+                </div>
+                <div class="nav-item" onclick="window.location.href='{{ url_for('monthly_report') }}'">
+                    <span class="nav-icon">📅</span>
+                    <div class="nav-label">Mood Calendar</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help Your Loved Ones Card -->
+        <div class="help-card">
+            <div class="help-card-header">
+                <span style="font-size: 24px;">🤝</span>
+                <h2 class="help-card-title">Help Your Loved Ones</h2>
+            </div>
+            <p class="help-card-subtitle">Learn how to support someone going through a difficult time</p>
+            <div class="help-buttons">
+                <a href="{{ url_for('depression_help') }}" class="help-btn depression">
+                    <span class="help-btn-icon">🧠</span>
+                    Depression
+                </a>
+                <a href="{{ url_for('panic_attack_help') }}" class="help-btn panic">
+                    <span class="help-btn-icon">💨</span>
+                    Panic Attack
+                </a>
+            </div>
+        </div>
+
+        <!-- Today's Mood Card -->
+        <div class="affirmation-card">
+            <h2>📅 Today's Mood</h2>
+            {% if today_mood %}
+                <div class="mood-display">
+                    <div class="mood-emoji">{{ "😢" if today_mood.mood_value == 1 else "😟" if today_mood.mood_value == 2 else "😐" if today_mood.mood_value == 3 else "😊" if today_mood.mood_value == 4 else "😄" }}</div>
+                    <div class="mood-label">{{ today_mood.mood_label if today_mood.mood_label else "Mood " + today_mood.mood_value|string }}</div>
+                    {% if today_mood.note %}
+                        <div class="mood-note-display">"{{ today_mood.note }}"</div>
+                    {% endif %}
+                </div>
+                <a href="{{ url_for('log_mood') }}" class="action-btn-inline">Update Mood</a>
+            {% else %}
+                <p class="no-data-text">You haven't logged your mood today</p>
+                <a href="{{ url_for('log_mood') }}" class="action-btn-inline primary">Log Your Mood</a>
+            {% endif %}
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-label">Latest Assessment</div>
+                {% if latest_dass %}
+                    <div class="assessment-scores">
+                        <p><strong>Depression:</strong> <span class="score-value">{{ latest_dass.depression_score }}</span></p>
+                        <p><strong>Anxiety:</strong> <span class="score-value">{{ latest_dass.anxiety_score }}</span></p>
+                        <p><strong>Stress:</strong> <span class="score-value">{{ latest_dass.stress_score }}</span></p>
+                    </div>
+                    <p class="assessment-date">Taken on {{ latest_dass.test_date.strftime('%B %d, %Y') }}</p>
+                    <a href="{{ url_for('assessment_history') }}" class="action-btn secondary">View History</a>
+                {% else %}
+                    <p class="stat-description">No assessment taken yet</p>
+                {% endif %}
+                <a href="{{ url_for('mental_health_assessment') }}" class="action-btn">Take Assessment</a>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">📈</div>
+                <div class="stat-label">This Month</div>
+                <div class="stat-value">{{ monthly_moods|length }}</div>
+                <p class="stat-description">days tracked</p>
+                <a href="{{ url_for('monthly_report') }}" class="action-btn success">View Monthly Report</a>
+            </div>
+        </div>
+
+        {% if monthly_moods %}
+        <div class="content-section">
+            <h2 class="section-title">📝 Recent Mood Entries</h2>
+            <div class="mood-timeline">
+                {% for mood in monthly_moods[:7] %}
+                    <div class="mood-entry" style="border-left-color: {{ mood.color_code if mood.color_code else '#CBD5E0' }};">
+                        <div class="mood-entry-header">
+                            <div class="mood-entry-date">{{ mood.date.strftime('%B %d, %Y') }}</div>
+                            <span class="mood-badge" style="background: {{ mood.color_code if mood.color_code else '#CBD5E0' }};">
+                                {{ mood.mood_label if mood.mood_label else "Mood " + mood.mood_value|string }}
+                            </span>
+                        </div>
+                        {% if mood.note %}
+                            <p class="mood-entry-note">"{{ mood.note }}"</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="footer-message">
+            <p>💙 Remember to check in with yourself daily. Your mental health matters.</p>
+        </div>
+
+    </div><!-- end .container -->
+
+    <script>
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('theme-icon');
+            
+            body.classList.toggle('light-mode');
+            body.classList.toggle('dark-mode');
+            
+            if (body.classList.contains('dark-mode')) {
+                themeIcon.textContent = '☀️';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                themeIcon.textContent = '🌙';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', function() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            const body = document.body;
+            const themeIcon = document.getElementById('theme-icon');
+            
+            body.classList.remove('light-mode', 'dark-mode');
+            body.classList.add(savedTheme + '-mode');
+            
+            themeIcon.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+        });
+    </script>
+</body>
+</html>

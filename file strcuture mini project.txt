@@ -1,0 +1,28 @@
+CREATE DATABASE mental_health_db;
+```
+
+3. **Run the SQL schema** (from the first artifact) to create tables
+
+4. **Update database credentials** in `config/db_config.py`
+
+5. **Create the folder structure:**
+```
+mental_health_app/
+├── app.py (updated version)
+├── config/
+│   ├── db_config.py
+│   └── assessment_config.py (your existing file)
+├── models/
+│   ├── user_model.py
+│   ├── mood_model.py
+│   └── dass_model.py
+├── templates/
+│   ├── login.html
+│   ├── register.html
+│   ├── dashboard.html
+│   ├── log_mood.html
+│   ├── monthly_report.html
+│   ├── assessment.html (your existing)
+│   └── assessment_result.html (your existing)
+└── static/
+    └── style.css (your existing)

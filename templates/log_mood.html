@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log Your Mood</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 20px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body.light-mode {
+            background: linear-gradient(135deg, #F0F4F8 0%, #E8EDF2 100%);
+            color: #2d3748;
+        }
+
+        body.dark-mode {
+            background: #2e2b33;
+            color: #ffffff;
+        }
+
+        :root {
+            --midnight: #002c98;
+            --blueberry: #5c4adb;
+            --neutral-orange: #e4c0a2;
+            --light-blue: #bbddb2;
+        }
+
+        /* Theme Variables */
+        body.light-mode {
+            --primary-text: #2d3748;
+            --secondary-text: #718096;
+            --card-bg: #ffffff;
+            --card-shadow: rgba(107, 155, 209, 0.12);
+            --card-border: transparent;
+            --input-bg: #F7FAFC;
+            --button-primary-bg: linear-gradient(135deg, #6B9BD1 0%, #5A88BB 100%);
+            --button-secondary-bg: white;
+            --button-secondary-border: #E3EDF7;
+            --button-secondary-color: #6B9BD1;
+        }
+
+        body.dark-mode {
+            --primary-text: #ffffff;
+            --secondary-text: rgba(255, 255, 255, 0.6);
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --card-shadow: rgba(0, 0, 0, 0.3);
+            --card-border: 1px solid rgba(255, 255, 255, 0.1);
+            --input-bg: rgba(255, 255, 255, 0.05);
+            --button-primary-bg: linear-gradient(135deg, var(--blueberry) 0%, var(--midnight) 100%);
+            --button-secondary-bg: rgba(255, 255, 255, 0.1);
+            --button-secondary-border: var(--light-blue);
+            --button-secondary-color: var(--light-blue);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .header-content h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary-text);
+            margin-bottom: 8px;
+        }
+
+        .intro-text {
+            font-size: 16px;
+            color: var(--secondary-text);
+            line-height: 1.6;
+        }
+
+        .theme-toggle {
+            width: 50px;
+            height: 50px;
+            background: var(--card-bg);
+            border: 2px solid var(--button-secondary-border);
+            border-radius: 12px;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        body.dark-mode .theme-toggle {
+            box-shadow: 0 4px 15px rgba(92, 74, 219, 0.2);
+        }
+
+        body.light-mode .theme-toggle {
+            box-shadow: 0 4px 15px rgba(107, 155, 209, 0.2);
+        }
+
+        .theme-toggle:hover {
+            transform: translateY(-2px);
+        }
+
+        .mood-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 8px 30px var(--card-shadow);
+            border: var(--card-border);
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary-text);
+            margin-bottom: 28px;
+            text-align: center;
+        }
+
+        .mood-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin: 32px 0;
+        }
+
+        .mood-option-wrapper {
+            cursor: pointer;
+        }
+
+        .mood-option-wrapper input[type="radio"] {
+            display: none;
+        }
+
+        .mood-option {
+            padding: 24px 16px;
+            text-align: center;
+            border: 3px solid transparent;
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            background: var(--input-bg);
+        }
+
+        .mood-option:hover {
+            transform: scale(1.05);
+            border-color: var(--blueberry);
+        }
+
+        body.light-mode .mood-option:hover {
+            box-shadow: 0 4px 12px rgba(107, 155, 209, 0.2);
+        }
+
+        body.dark-mode .mood-option:hover {
+            box-shadow: 0 4px 12px rgba(92, 74, 219, 0.2);
+        }
+
+        .mood-option.selected {
+            border-color: var(--blueberry);
+            background: var(--button-primary-bg);
+        }
+
+        .mood-option.selected .mood-label,
+        .mood-option.selected .mood-description {
+            color: white;
+        }
+
+        .mood-image {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 12px;
+            object-fit: contain;
+        }
+
+        .mood-label {
+            font-weight: 600;
+            font-size: 16px;
+            color: var(--primary-text);
+            margin-bottom: 6px;
+        }
+
+        .mood-description {
+            font-size: 13px;
+            color: var(--secondary-text);
+        }
+
+        .note-section {
+            margin-top: 36px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 600;
+            color: var(--primary-text);
+            font-size: 15px;
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 16px;
+            background: var(--input-bg);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            color: var(--primary-text);
+            font-family: inherit;
+            font-size: 15px;
+            resize: vertical;
+            min-height: 100px;
+            transition: all 0.3s ease;
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--blueberry);
+        }
+
+        body.light-mode .form-textarea:focus {
+            background: white;
+        }
+
+        body.dark-mode .form-textarea:focus {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .form-textarea::placeholder {
+            color: var(--secondary-text);
+        }
+
+        .char-count {
+            text-align: right;
+            color: var(--secondary-text);
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 16px;
+            margin-top: 32px;
+        }
+
+        .submit-btn {
+            flex: 1;
+            padding: 16px;
+            background: var(--button-primary-bg);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        body.light-mode .submit-btn {
+            box-shadow: 0 4px 15px rgba(107, 155, 209, 0.3);
+        }
+
+        body.light-mode .submit-btn:hover {
+            box-shadow: 0 6px 20px rgba(107, 155, 209, 0.4);
+        }
+
+        body.dark-mode .submit-btn {
+            box-shadow: 0 4px 15px rgba(92, 74, 219, 0.3);
+        }
+
+        body.dark-mode .submit-btn:hover {
+            box-shadow: 0 8px 24px rgba(92, 74, 219, 0.4);
+        }
+
+        .cancel-btn {
+            padding: 16px 32px;
+            background: var(--button-secondary-bg);
+            color: var(--button-secondary-color);
+            border: 2px solid var(--button-secondary-border);
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cancel-btn:hover {
+            background: var(--button-secondary-color);
+            transform: translateY(-2px);
+        }
+
+        body.light-mode .cancel-btn:hover {
+            color: white;
+        }
+
+        body.dark-mode .cancel-btn:hover {
+            color: #2e2b33;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 16px;
+                text-align: center;
+            }
+
+            .mood-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .mood-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="light-mode">
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <h1>💭 How are you feeling today?</h1>
+                <p class="intro-text">Take a moment to reflect on your day. Select the mood that best represents how you're feeling.</p>
+            </div>
+            <div style="display:flex;gap:4px;"><button class="theme-toggle" onclick="window.location.href='{{ url_for('therapist_finder') }}'" title="Find Therapist">
+                    <span>🩺</span>
+                </button>
+                <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+                <span id="theme-icon">🌙</span>
+            </button></div>
+        </div>
+
+        <form method="POST" action="{{ url_for('log_mood') }}">
+            <input type="hidden" name="date" value="{{ today }}">
+            
+            <div class="mood-card">
+                <h2 class="section-title">Select Your Mood</h2>
+                
+                <div class="mood-grid">
+                    <label for="mood1" class="mood-option-wrapper">
+                        <input type="radio" id="mood1" name="mood_value" value="1" required {% if existing_mood and existing_mood.mood_value == 1 %}checked{% endif %}>
+                        <div class="mood-option" data-mood="1">
+                            <img src="static\images\depressed.png" alt="Very Poor" class="mood-image">
+                            <p class="mood-label">Very Poor</p>
+                            <p class="mood-description">Feeling very low</p>
+                        </div>
+                    </label>
+
+                    <label for="mood2" class="mood-option-wrapper">
+                        <input type="radio" id="mood2" name="mood_value" value="2" required {% if existing_mood and existing_mood.mood_value == 2 %}checked{% endif %}>
+                        <div class="mood-option" data-mood="2">
+                            <img src="static\images\sad.png" alt="Poor" class="mood-image">
+                            <p class="mood-label">Poor</p>
+                            <p class="mood-description">Feeling down</p>
+                        </div>
+                    </label>
+
+                    <label for="mood3" class="mood-option-wrapper">
+                        <input type="radio" id="mood3" name="mood_value" value="3" required {% if existing_mood and existing_mood.mood_value == 3 %}checked{% endif %}>
+                        <div class="mood-option" data-mood="3">
+                            <img src="static\images\neutral.png" alt="Neutral" class="mood-image">
+                            <p class="mood-label">Neutral</p>
+                            <p class="mood-description">Feeling okay</p>
+                        </div>
+                    </label>
+
+                    <label for="mood4" class="mood-option-wrapper">
+                        <input type="radio" id="mood4" name="mood_value" value="4" required {% if existing_mood and existing_mood.mood_value == 4 %}checked{% endif %}>
+                        <div class="mood-option" data-mood="4">
+                            <img src="static\images\happy.png" alt="Good" class="mood-image">
+                            <p class="mood-label">Good</p>
+                            <p class="mood-description">Feeling positive</p>
+                        </div>
+                    </label>
+
+                    <label for="mood5" class="mood-option-wrapper">
+                        <input type="radio" id="mood5" name="mood_value" value="5" required {% if existing_mood and existing_mood.mood_value == 5 %}checked{% endif %}>
+                        <div class="mood-option" data-mood="5">
+                            <img src="static\images\excited.png" alt="Very Good" class="mood-image">
+                            <p class="mood-label">Very Good</p>
+                            <p class="mood-description">Feeling great</p>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="note-section">
+                    <label for="note" class="form-label">
+                        Add a note about your day (optional, max 100 characters)
+                    </label>
+                    <textarea id="note" 
+                              name="note" 
+                              maxlength="100" 
+                              class="form-textarea"
+                              placeholder="What made today special? Any thoughts you'd like to remember?">{% if existing_mood %}{{ existing_mood.note }}{% endif %}</textarea>
+                    <div class="char-count">
+                        <span id="charCount">0</span>/100 characters
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="submit-btn">
+                        {% if existing_mood %}Update Mood{% else %}Save Mood{% endif %} 💾
+                    </button>
+                    <a href="{{ url_for('dashboard') }}" class="cancel-btn">
+                        Cancel
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Theme Toggle Function
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('theme-icon');
+            
+            body.classList.toggle('light-mode');
+            body.classList.toggle('dark-mode');
+            
+            if (body.classList.contains('dark-mode')) {
+                themeIcon.textContent = '☀️';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                themeIcon.textContent = '🌙';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // Load theme preference on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            const body = document.body;
+            const themeIcon = document.getElementById('theme-icon');
+            
+            body.classList.remove('light-mode', 'dark-mode');
+            body.classList.add(savedTheme + '-mode');
+            
+            themeIcon.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+        });
+
+        // Character counter
+        const noteInput = document.getElementById('note');
+        const charCount = document.getElementById('charCount');
+        
+        function updateCharCount() {
+            charCount.textContent = noteInput.value.length;
+        }
+        
+        noteInput.addEventListener('input', updateCharCount);
+        updateCharCount();
+
+        // Mood selection styling
+        document.querySelectorAll('input[name="mood_value"]').forEach(radio => {
+            const moodOption = radio.nextElementSibling;
+            
+            // Set initial state if mood is already selected
+            if (radio.checked) {
+                moodOption.classList.add('selected');
+            }
+            
+            radio.addEventListener('change', function() {
+                // Reset all options
+                document.querySelectorAll('.mood-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                // Highlight selected option
+                if (this.checked) {
+                    moodOption.classList.add('selected');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monthly Report</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+
+        body { min-height: 100vh; padding: 20px; transition: background-color 0.3s ease, color 0.3s ease; }
+        body.light-mode { background: linear-gradient(135deg, #F0F4F8 0%, #E8EDF2 100%); color: #2d3748; }
+        body.dark-mode  { background: #2e2b33; color: #ffffff; }
+
+        :root { --midnight: #002c98; --blueberry: #5c4adb; --light-blue: #bbddb2; --dark-bg: #2e2b33; }
+
+        body.light-mode {
+            --primary-text: #2d3748; --secondary-text: #718096;
+            --card-bg: #ffffff; --card-shadow: rgba(107,155,209,0.12); --card-border: transparent;
+            --button-secondary-border: #E3EDF7;
+            --button-primary-bg: linear-gradient(135deg, #6B9BD1 0%, #5A88BB 100%);
+        }
+        body.dark-mode {
+            --primary-text: #ffffff; --secondary-text: rgba(255,255,255,0.6);
+            --card-bg: rgba(255,255,255,0.05); --card-shadow: rgba(0,0,0,0.3); --card-border: 1px solid rgba(255,255,255,0.1);
+            --button-secondary-border: var(--light-blue);
+            --button-primary-bg: linear-gradient(135deg, var(--blueberry) 0%, var(--midnight) 100%);
+        }
+
+        .container { max-width: 1000px; margin: 0 auto; }
+
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+        .header-content h1 { font-size: 32px; font-weight: 700; color: var(--primary-text); margin-bottom: 8px; }
+        .intro-text { font-size: 15px; color: var(--secondary-text); }
+
+        .header-right { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
+
+        .theme-toggle {
+            width: 50px; height: 50px; background: var(--card-bg);
+            border: 2px solid var(--button-secondary-border); border-radius: 12px;
+            font-size: 24px; cursor: pointer; transition: all 0.3s ease;
+            display: flex; align-items: center; justify-content: center;
+        }
+        body.dark-mode .theme-toggle { box-shadow: 0 4px 15px rgba(92,74,219,0.2); }
+        body.light-mode .theme-toggle { box-shadow: 0 4px 15px rgba(107,155,209,0.2); }
+        .theme-toggle:hover { transform: translateY(-2px); }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 32px; }
+
+        .stat-card {
+            background: var(--card-bg); backdrop-filter: blur(10px); border-radius: 20px;
+            padding: 28px; border: var(--card-border); box-shadow: 0 4px 16px var(--card-shadow); transition: all 0.3s ease;
+        }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px var(--card-shadow); }
+        .stat-card.highlight { background: linear-gradient(135deg, var(--blueberry) 0%, var(--midnight) 100%); border: none; }
+        .stat-card h3 { color: var(--secondary-text); font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+        .stat-card.highlight h3 { color: rgba(255,255,255,0.85); }
+        .stat-emoji { font-size: 48px; margin: 16px 0; display: block; }
+        .stat-value { font-size: 28px; font-weight: 700; color: var(--primary-text); margin-bottom: 4px; }
+        .stat-card.highlight .stat-value { color: #ffffff; }
+        .stat-label { color: var(--secondary-text); font-size: 14px; }
+        .stat-card.highlight .stat-label { color: rgba(255,255,255,0.7); }
+
+        .mood-range-container { display: flex; justify-content: space-around; align-items: center; margin: 16px 0; }
+        .mood-range-item { text-align: center; }
+        .mood-range-value { font-size: 32px; font-weight: 700; color: var(--primary-text); margin-bottom: 4px; }
+        .mood-range-label { color: var(--secondary-text); font-size: 13px; }
+        .arrow { font-size: 24px; color: var(--secondary-text); }
+
+        .content-card {
+            background: var(--card-bg); backdrop-filter: blur(10px); border-radius: 24px;
+            padding: 32px; margin-bottom: 24px; border: var(--card-border); box-shadow: 0 4px 16px var(--card-shadow);
+        }
+        .section-title { font-size: 24px; font-weight: 700; color: var(--primary-text); margin-bottom: 24px; }
+
+        .insights-box {
+            background: rgba(92,74,219,0.08); border: 1px solid rgba(92,74,219,0.25);
+            border-radius: 16px; padding: 24px; margin: 20px 0;
+        }
+        body.light-mode .insights-box { background: rgba(92,74,219,0.05); border-color: rgba(92,74,219,0.2); }
+        .insights-box p { color: var(--primary-text); font-size: 15px; line-height: 1.8; margin-bottom: 12px; }
+        .insights-box p:last-child { margin-bottom: 0; color: var(--secondary-text); font-size: 14px; }
+
+        .mood-timeline { max-height: 500px; overflow-y: auto; margin-top: 20px; padding-right: 8px; }
+        .mood-timeline::-webkit-scrollbar { width: 8px; }
+        .mood-timeline::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 10px; }
+        .mood-timeline::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+        body.light-mode .mood-timeline::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); }
+        body.light-mode .mood-timeline::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); }
+
+        .mood-entry {
+            background: rgba(255,255,255,0.03); border-radius: 12px; padding: 20px; margin-bottom: 12px;
+            display: flex; justify-content: space-between; align-items: center; border-left: 4px solid; transition: all 0.3s ease;
+        }
+        body.light-mode .mood-entry { background: rgba(0,0,0,0.02); }
+        .mood-entry:hover { background: rgba(255,255,255,0.06); transform: translateX(4px); }
+        body.light-mode .mood-entry:hover { background: rgba(0,0,0,0.04); }
+        .mood-info { flex: 1; }
+        .mood-date-badge { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+        .mood-date { font-weight: 600; color: var(--primary-text); font-size: 15px; }
+        .mood-label-badge { padding: 4px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; color: white; }
+        .mood-note-text { color: var(--secondary-text); font-size: 14px; font-style: italic; margin-top: 8px; }
+        .mood-emoji-display { font-size: 36px; }
+
+        .empty-state { text-align: center; padding: 60px 20px; }
+        .empty-state-emoji { font-size: 64px; margin-bottom: 20px; }
+        .empty-state h2 { font-size: 24px; color: var(--primary-text); margin-bottom: 12px; }
+        .empty-state p { color: var(--secondary-text); margin-bottom: 24px; }
+
+        .button-group { display: flex; gap: 16px; justify-content: center; margin-top: 32px; flex-wrap: wrap; }
+        .btn { padding: 14px 28px; border-radius: 12px; font-weight: 600; font-size: 15px; cursor: pointer; transition: all 0.3s ease; text-decoration: none; display: inline-block; border: none; }
+        .btn-secondary { background: var(--card-bg); color: var(--secondary-text); border: 1px solid var(--button-secondary-border); }
+        .btn-secondary:hover { opacity: 0.85; }
+        .btn-primary { background: var(--button-primary-bg); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(92,74,219,0.4); }
+        .btn-success { background: linear-gradient(135deg, var(--light-blue) 0%, #8fc9a2 100%); color: var(--dark-bg); }
+        .btn-success:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(187,221,178,0.4); }
+
+        @media print {
+            body { background: white; }
+            button, a { display: none !important; }
+            .content-card, .stat-card { box-shadow: none; page-break-inside: avoid; }
+        }
+        @media (max-width: 768px) {
+            .header { flex-wrap: wrap; gap: 16px; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .button-group { flex-direction: column; }
+            .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="header-content">
+            <h1>📊 Monthly Well-Being Report</h1>
+            <p class="intro-text">Your mental health journey for {{ ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][month] }} {{ year }}</p>
+        </div>
+        <div class="header-right">
+            <button class="theme-toggle" onclick="window.location.href='{{ url_for('therapist_finder') }}'" title="Find Therapist">
+                <span>🩺</span>
+            </button>
+            <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+                <span id="theme-icon">🌙</span>
+            </button>
+        </div>
+    </div>
+
+    {% if analysis and analysis.total_entries > 0 %}
+
+    <div class="stats-grid">
+        <div class="stat-card highlight">
+            <h3>Average Mood</h3>
+            <span class="stat-emoji">{{ "😢" if analysis.avg_mood < 2 else "😟" if analysis.avg_mood < 3 else "😐" if analysis.avg_mood < 4 else "😊" if analysis.avg_mood < 4.5 else "😄" }}</span>
+            <p class="stat-value">{{ "%.2f"|format(analysis.avg_mood) }} / 5.00</p>
+        </div>
+        <div class="stat-card">
+            <h3>Days Tracked</h3>
+            <span class="stat-emoji">📅</span>
+            <p class="stat-value">{{ analysis.total_entries }}</p>
+            <p class="stat-label">out of {{ [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month-1] }} days</p>
+        </div>
+        <div class="stat-card">
+            <h3>Mood Range</h3>
+            <div class="mood-range-container">
+                <div class="mood-range-item">
+                    <p class="mood-range-value">{{ analysis.lowest_mood }}</p>
+                    <p class="mood-range-label">Lowest</p>
+                </div>
+                <div class="arrow">→</div>
+                <div class="mood-range-item">
+                    <p class="mood-range-value">{{ analysis.highest_mood }}</p>
+                    <p class="mood-range-label">Highest</p>
+                </div>
+            </div>
+        </div>
+        {% if analysis.most_common_mood %}
+        <div class="stat-card">
+            <h3>Most Common Mood</h3>
+            <span class="stat-emoji">{{ "😢" if analysis.most_common_mood == 1 else "😟" if analysis.most_common_mood == 2 else "😐" if analysis.most_common_mood == 3 else "😊" if analysis.most_common_mood == 4 else "😄" }}</span>
+            <p class="stat-value">{{ ["", "Very Poor", "Poor", "Neutral", "Good", "Very Good"][analysis.most_common_mood] }}</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="content-card">
+        <h2 class="section-title">💡 Insights & Observations</h2>
+        <div class="insights-box">
+            {% if analysis.avg_mood >= 4 %}
+                <p>✨ <strong>Great month!</strong> Your average mood was quite positive. Keep up whatever you're doing!</p>
+            {% elif analysis.avg_mood >= 3 %}
+                <p>👍 <strong>Steady month.</strong> Your mood remained fairly neutral. Consider what might help boost your well-being.</p>
+            {% else %}
+                <p>💙 <strong>Challenging month.</strong> Your average mood was lower than usual. It might be helpful to reach out to someone you trust or a mental health professional.</p>
+            {% endif %}
+            {% if analysis.mood_variance %}
+                {% if analysis.mood_variance > 1.5 %}
+                    <p>📊 Your mood showed significant variation this month. Identifying triggers for both high and low moods can be valuable.</p>
+                {% else %}
+                    <p>📊 Your mood remained relatively stable this month, with minimal variation.</p>
+                {% endif %}
+            {% endif %}
+            <p>You tracked your mood {{ analysis.total_entries }} times this month. Consistent tracking helps identify patterns and triggers.</p>
+        </div>
+    </div>
+
+    <div class="content-card">
+        <h2 class="section-title">📅 Daily Mood Breakdown</h2>
+        <div class="mood-timeline">
+            {% for mood in monthly_moods %}
+                <div class="mood-entry" style="border-left-color: {{ mood.color_code if mood.color_code else '#CBD5E0' }};">
+                    <div class="mood-info">
+                        <div class="mood-date-badge">
+                            <span class="mood-date">{{ mood.date.strftime('%b %d') }}</span>
+                            <span class="mood-label-badge" style="background: {{ mood.color_code if mood.color_code else '#CBD5E0' }};">
+                                {{ mood.mood_label if mood.mood_label else ["", "Very Poor", "Poor", "Neutral", "Good", "Very Good"][mood.mood_value] }}
+                            </span>
+                        </div>
+                        {% if mood.note %}
+                            <p class="mood-note-text">"{{ mood.note }}"</p>
+                        {% endif %}
+                    </div>
+                    <div class="mood-emoji-display">
+                        {{ "😢" if mood.mood_value == 1 else "😟" if mood.mood_value == 2 else "😐" if mood.mood_value == 3 else "😊" if mood.mood_value == 4 else "😄" }}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% else %}
+
+    <div class="content-card">
+        <div class="empty-state">
+            <p class="empty-state-emoji">🔭</p>
+            <h2>No mood entries for this month</h2>
+            <p>Start tracking your daily mood to see your monthly report.</p>
+            <a href="{{ url_for('log_mood') }}" class="btn btn-primary">Log Your First Mood</a>
+        </div>
+    </div>
+
+    {% endif %}
+
+    <div class="button-group">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">← Back to Dashboard</a>
+        <a href="{{ url_for('log_mood') }}" class="btn btn-primary">Log Today's Mood</a>
+        {% if analysis and analysis.total_entries > 0 %}
+        <button onclick="window.print()" class="btn btn-success">🖨️ Print Report</button>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    function toggleTheme() {
+        const body = document.body;
+        const icon = document.getElementById('theme-icon');
+        body.classList.toggle('light-mode');
+        body.classList.toggle('dark-mode');
+        if (body.classList.contains('light-mode')) {
+            icon.textContent = '🌙';
+            localStorage.setItem('theme', 'light');
+        } else {
+            icon.textContent = '☀️';
+            localStorage.setItem('theme', 'dark');
+        }
+    }
+    (function () {
+        const saved = localStorage.getItem('theme') || 'dark';
+        document.body.classList.add(saved + '-mode');
+        const icon = document.getElementById('theme-icon');
+        if (icon) icon.textContent = saved === 'light' ? '🌙' : '☀️';
+    })();
+</script>
+</body>
+</html>

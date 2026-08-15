@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mental Health Assessment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 20px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body.light-mode {
+            background: linear-gradient(135deg, #F0F4F8 0%, #E8EDF2 100%);
+            color: #2d3748;
+        }
+
+        body.dark-mode {
+            background: #2e2b33;
+            color: #ffffff;
+        }
+
+        :root {
+            --midnight: #002c98;
+            --blueberry: #5c4adb;
+            --neutral-orange: #e4c0a2;
+            --light-blue: #bbddb2;
+        }
+
+        /* Theme Variables */
+        body.light-mode {
+            --primary-text: #2d3748;
+            --secondary-text: #718096;
+            --card-bg: #ffffff;
+            --card-shadow: rgba(107, 155, 209, 0.12);
+            --card-border: transparent;
+            --input-bg: #F7FAFC;
+            --button-primary-bg: linear-gradient(135deg, #6B9BD1 0%, #5A88BB 100%);
+            --button-secondary-bg: white;
+            --button-secondary-border: #E3EDF7;
+            --button-secondary-color: #6B9BD1;
+            --insight-bg: linear-gradient(135deg, #FEF6E8 0%, #FFF9F0 100%);
+            --insight-border: #F3C79C;
+        }
+
+        body.dark-mode {
+            --primary-text: #ffffff;
+            --secondary-text: rgba(255, 255, 255, 0.6);
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --card-shadow: rgba(0, 0, 0, 0.3);
+            --card-border: 1px solid rgba(255, 255, 255, 0.1);
+            --input-bg: rgba(255, 255, 255, 0.05);
+            --button-primary-bg: linear-gradient(135deg, var(--blueberry) 0%, var(--midnight) 100%);
+            --button-secondary-bg: rgba(255, 255, 255, 0.1);
+            --button-secondary-border: var(--light-blue);
+            --button-secondary-color: var(--light-blue);
+            --insight-bg: linear-gradient(135deg, rgba(228, 192, 162, 0.15) 0%, rgba(228, 192, 162, 0.05) 100%);
+            --insight-border: var(--neutral-orange);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary-text);
+        }
+
+        .theme-toggle {
+            width: 50px;
+            height: 50px;
+            background: var(--card-bg);
+            border: 2px solid var(--button-secondary-border);
+            border-radius: 12px;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        body.dark-mode .theme-toggle {
+            box-shadow: 0 4px 15px rgba(92, 74, 219, 0.2);
+        }
+
+        .back-btn {
+            padding: 12px 20px;
+            background: var(--button-secondary-bg);
+            color: var(--button-secondary-color);
+            border: 2px solid var(--button-secondary-border);
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            font-size: 15px;
+            white-space: nowrap;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        body.light-mode .theme-toggle {
+            box-shadow: 0 4px 15px rgba(107, 155, 209, 0.2);
+        }
+
+        .theme-toggle:hover {
+            transform: translateY(-2px);
+        }
+
+        .intro-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 28px;
+            margin-bottom: 32px;
+            box-shadow: 0 8px 30px var(--card-shadow);
+            border: var(--card-border);
+        }
+
+        .intro-card p {
+            font-size: 15px;
+            color: var(--secondary-text);
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .intro-card strong {
+            color: var(--primary-text);
+        }
+
+        body.dark-mode .intro-card strong {
+            color: var(--light-blue);
+        }
+
+        .progress-container {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 32px;
+            box-shadow: 0 8px 30px var(--card-shadow);
+            border: var(--card-border);
+        }
+
+        .progress-text {
+            font-size: 14px;
+            color: var(--secondary-text);
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: var(--input-bg);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--button-primary-bg);
+            border-radius: 12px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .instruction-box {
+            background: var(--insight-bg);
+            padding: 24px;
+            border-radius: 16px;
+            margin-bottom: 32px;
+            text-align: center;
+            border-left: 4px solid var(--insight-border);
+        }
+
+        .instruction-box p {
+            margin: 0;
+            color: var(--primary-text);
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .question {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 28px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 30px var(--card-shadow);
+            border: var(--card-border);
+            transition: all 0.3s ease;
+        }
+
+        .question.answered {
+            border-left: 4px solid var(--blueberry);
+        }
+
+        body.light-mode .question.answered {
+            background: rgba(107, 155, 209, 0.05);
+        }
+
+        body.dark-mode .question.answered {
+            background: rgba(92, 74, 219, 0.05);
+        }
+
+        .question p {
+            font-size: 16px;
+            color: var(--primary-text);
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .question strong {
+            color: var(--primary-text);
+        }
+
+        body.dark-mode .question strong {
+            color: var(--light-blue);
+        }
+
+        .radio-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+        }
+
+        .radio-group label {
+            padding: 14px 16px;
+            background: var(--input-bg);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--primary-text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .radio-group label:hover {
+            border-color: var(--blueberry);
+            transform: translateY(-2px);
+        }
+
+        body.light-mode .radio-group label:hover {
+            background: rgba(107, 155, 209, 0.1);
+        }
+
+        body.dark-mode .radio-group label:hover {
+            background: rgba(92, 74, 219, 0.1);
+        }
+
+        .radio-group input[type="radio"] {
+            display: none;
+        }
+
+        .radio-group input[type="radio"]:checked + label {
+            background: var(--button-primary-bg);
+            color: white;
+            border-color: var(--blueberry);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            background: var(--button-primary-bg);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 32px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        body.light-mode .submit-btn {
+            box-shadow: 0 4px 15px rgba(107, 155, 209, 0.3);
+        }
+
+        body.light-mode .submit-btn:hover {
+            box-shadow: 0 6px 20px rgba(107, 155, 209, 0.4);
+        }
+
+        body.dark-mode .submit-btn {
+            box-shadow: 0 4px 15px rgba(92, 74, 219, 0.3);
+        }
+
+        body.dark-mode .submit-btn:hover {
+            box-shadow: 0 8px 24px rgba(92, 74, 219, 0.4);
+        }
+
+        .disclaimer {
+            text-align: center;
+            margin-top: 32px;
+            color: var(--secondary-text);
+            font-size: 14px;
+            line-height: 1.6;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            font-style: italic;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .radio-group {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .radio-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="light-mode">
+
+<div class="container">
+    <div class="header">
+        <h1>✨ Mental Health Self-Assessment</h1>
+        <div style="display:flex;gap:4px;align-items:center;">
+            <a href="{{ url_for('dashboard') }}" class="back-btn">← Back</a>
+            <button class="theme-toggle" onclick="window.location.href='{{ url_for('therapist_finder') }}'" title="Find Therapist">
+                <span id="call-icon">🩺</span>
+            </button>
+            <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+                <span id="theme-icon">🌙</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="intro-card">
+        <p>Take a moment for yourself. This assessment helps you understand your current mental well-being.</p>
+        <p><strong>How to respond:</strong> Think about the past week and select the option that best describes your experience.</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('submit_assessment') }}" id="assessmentForm">
+        
+        <div class="progress-container">
+            <div class="progress-text">Progress: <span id="progressCount">0</span> of {{ questions|length }} questions answered</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div class="instruction-box">
+            <p>
+                <strong>Select the option that best describes how much each statement applied to you over the past week:</strong>
+            </p>
+        </div>
+
+        {% for item_id, question in questions.items() %}
+            <div class="question" data-question-id="{{ item_id }}">
+                <p><strong>{{ item_id }}.</strong> {{ question }}</p>
+
+                <div class="radio-group">
+                    <input type="radio"
+                           id="item_{{ item_id }}_1"
+                           name="item_{{ item_id }}"
+                           value="1"
+                           required
+                           onchange="updateProgress()">
+                    <label for="item_{{ item_id }}_1">Not at all</label>
+                    
+                    <input type="radio"
+                           id="item_{{ item_id }}_2"
+                           name="item_{{ item_id }}"
+                           value="2"
+                           required
+                           onchange="updateProgress()">
+                    <label for="item_{{ item_id }}_2">Sometimes</label>
+                    
+                    <input type="radio"
+                           id="item_{{ item_id }}_3"
+                           name="item_{{ item_id }}"
+                           value="3"
+                           required
+                           onchange="updateProgress()">
+                    <label for="item_{{ item_id }}_3">Often</label>
+                    
+                    <input type="radio"
+                           id="item_{{ item_id }}_4"
+                           name="item_{{ item_id }}"
+                           value="4"
+                           required
+                           onchange="updateProgress()">
+                    <label for="item_{{ item_id }}_4">Almost Always</label>
+                </div>
+            </div>
+        {% endfor %}
+
+        <button type="submit" id="submitBtn" class="submit-btn">Submit Assessment 🚀</button>
+    </form>
+
+    <p class="disclaimer">
+        💙 This assessment is based on the Depression Anxiety Stress Scales (DASS-42) and is for informational purposes only. 
+        It is not a diagnostic tool and should not replace professional mental health advice. Your responses are private and not stored.
+    </p>
+</div>
+
+<script>
+    // Theme Toggle Function
+    function toggleTheme() {
+        const body = document.body;
+        const themeIcon = document.getElementById('theme-icon');
+        
+        body.classList.toggle('light-mode');
+        body.classList.toggle('dark-mode');
+        
+        if (body.classList.contains('dark-mode')) {
+            themeIcon.textContent = '☀️';
+            localStorage.setItem('theme', 'dark');
+        } else {
+            themeIcon.textContent = '🌙';
+            localStorage.setItem('theme', 'light');
+        }
+    }
+
+    // Sync the theme icon with the already-applied theme
+    window.addEventListener('DOMContentLoaded', function() {
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        const body = document.body;
+        const themeIcon = document.getElementById('theme-icon');
+
+        body.classList.remove('light-mode', 'dark-mode');
+        body.classList.add(savedTheme + '-mode');
+
+        themeIcon.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+    });
+
+    const totalQuestions = {{ questions|length }};
+    
+    function updateProgress() {
+        const answeredQuestions = document.querySelectorAll('input[type="radio"]:checked').length;
+        const progressPercent = (answeredQuestions / totalQuestions) * 100;
+        
+        document.getElementById('progressFill').style.width = progressPercent + '%';
+        document.getElementById('progressCount').textContent = answeredQuestions;
+        
+        document.querySelectorAll('input[type="radio"]:checked').forEach(radio => {
+            const questionDiv = radio.closest('.question');
+            questionDiv.classList.add('answered');
+        });
+        
+        const submitBtn = document.getElementById('submitBtn');
+        if (answeredQuestions === totalQuestions) {
+            submitBtn.style.animation = 'pulse 1s infinite';
+        }
+    }
+    
+    document.querySelectorAll('input[type="radio"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            const currentQuestion = this.closest('.question');
+            const nextQuestion = currentQuestion.nextElementSibling;
+            
+            if (nextQuestion && nextQuestion.classList.contains('question')) {
+                const hasAnswer = nextQuestion.querySelector('input[type="radio"]:checked');
+                if (!hasAnswer) {
+                    setTimeout(() => {
+                        nextQuestion.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 300);
+                }
+            }
+        });
+    });
+    
+    document.getElementById('assessmentForm').addEventListener('submit', function(e) {
+        const answeredQuestions = document.querySelectorAll('input[type="radio"]:checked').length;
+        if (answeredQuestions < totalQuestions) {
+            e.preventDefault();
+            alert('📋 Please answer all questions before submitting. You have ' + (totalQuestions - answeredQuestions) + ' questions remaining.');
+            
+            const firstUnanswered = document.querySelector('.question:not(.answered)');
+            if (firstUnanswered) {
+                firstUnanswered.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+    });
+</script>
+
+</body>
+</html>

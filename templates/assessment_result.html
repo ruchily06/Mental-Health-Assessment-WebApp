@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assessment Results</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 20px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body.light-mode {
+            background: linear-gradient(135deg, #F0F4F8 0%, #E8EDF2 100%);
+            color: #2d3748;
+        }
+
+        body.dark-mode {
+            background: #2e2b33;
+            color: #ffffff;
+        }
+
+        :root {
+            --midnight: #002c98;
+            --blueberry: #5c4adb;
+            --neutral-orange: #e4c0a2;
+            --light-blue: #bbddb2;
+        }
+
+        /* Theme Variables */
+        body.light-mode {
+            --primary-text: #2d3748;
+            --secondary-text: #718096;
+            --card-bg: #ffffff;
+            --card-shadow: rgba(107, 155, 209, 0.12);
+            --card-border: transparent;
+            --input-bg: #F7FAFC;
+            --button-primary-bg: linear-gradient(135deg, #6B9BD1 0%, #5A88BB 100%);
+            --button-secondary-bg: white;
+            --button-secondary-border: #E3EDF7;
+            --button-secondary-color: #6B9BD1;
+            --insight-bg: linear-gradient(135deg, #FEF6E8 0%, #FFF9F0 100%);
+            --insight-border: #F3C79C;
+        }
+
+        body.dark-mode {
+            --primary-text: #ffffff;
+            --secondary-text: rgba(255, 255, 255, 0.6);
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --card-shadow: rgba(0, 0, 0, 0.3);
+            --card-border: 1px solid rgba(255, 255, 255, 0.1);
+            --input-bg: rgba(255, 255, 255, 0.05);
+            --button-primary-bg: linear-gradient(135deg, var(--blueberry) 0%, var(--midnight) 100%);
+            --button-secondary-bg: rgba(255, 255, 255, 0.1);
+            --button-secondary-border: var(--light-blue);
+            --button-secondary-color: var(--light-blue);
+            --insight-bg: linear-gradient(135deg, rgba(228, 192, 162, 0.15) 0%, rgba(228, 192, 162, 0.05) 100%);
+            --insight-border: var(--neutral-orange);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .header-content h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary-text);
+            margin-bottom: 8px;
+        }
+
+        .intro-text {
+            font-size: 15px;
+            color: var(--secondary-text);
+            line-height: 1.6;
+        }
+
+        .theme-toggle {
+            width: 50px;
+            height: 50px;
+            background: var(--card-bg);
+            border: 2px solid var(--button-secondary-border);
+            border-radius: 12px;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-btn {
+            padding: 12px 20px;
+            background: var(--button-secondary-bg);
+            color: var(--button-secondary-color);
+            border: 2px solid var(--button-secondary-border);
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            font-size: 15px;
+            white-space: nowrap;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        body.dark-mode .theme-toggle {
+            box-shadow: 0 4px 15px rgba(92, 74, 219, 0.2);
+        }
+
+        body.light-mode .theme-toggle {
+            box-shadow: 0 4px 15px rgba(107, 155, 209, 0.2);
+        }
+
+        .theme-toggle:hover {
+            transform: translateY(-2px);
+        }
+
+        .result-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 8px 30px var(--card-shadow);
+            border: var(--card-border);
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-text);
+            margin-bottom: 28px;
+        }
+
+        .result-item {
+            background: var(--input-bg);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 16px;
+            border-left: 4px solid var(--blueberry);
+            opacity: 0;
+            animation: slideIn 0.5s ease forwards;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .scale-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary-text);
+            margin-bottom: 8px;
+        }
+
+        .score-info {
+            color: var(--secondary-text);
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .severity-normal {
+            display: inline-block;
+            padding: 6px 16px;
+            background: linear-gradient(135deg, #A8D5BA 0%, #93C9A8 100%);
+            color: white;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        body.dark-mode .severity-normal {
+            background: linear-gradient(135deg, var(--light-blue) 0%, #8fc9a2 100%);
+            color: #2e2b33;
+        }
+
+        .severity-mild {
+            display: inline-block;
+            padding: 6px 16px;
+            background: linear-gradient(135deg, #f6e05e 0%, #ecc94b 100%);
+            color: #2d3748;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .severity-moderate {
+            display: inline-block;
+            padding: 6px 16px;
+            background: linear-gradient(135deg, #FFA500 0%, #ff8c00 100%);
+            color: white;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .severity-severe, .severity-extremely-severe {
+            display: inline-block;
+            padding: 6px 16px;
+            background: linear-gradient(135deg, #fc8181 0%, #f56565 100%);
+            color: white;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .disclaimer-box {
+            background: var(--insight-bg);
+            border-left: 4px solid var(--insight-border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: 28px;
+        }
+
+        .disclaimer-box p {
+            margin: 0;
+            color: var(--primary-text);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .disclaimer-box strong {
+            color: var(--primary-text);
+        }
+
+        .next-steps-box {
+            background: var(--input-bg);
+            border-radius: 16px;
+            padding: 32px;
+            text-align: center;
+            margin-top: 32px;
+        }
+
+        .next-steps-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary-text);
+            margin-bottom: 12px;
+        }
+
+        .next-steps-text {
+            color: var(--secondary-text);
+            font-size: 15px;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: var(--button-primary-bg);
+            color: white;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+
+        body.light-mode .btn-primary {
+            box-shadow: 0 4px 15px rgba(107, 155, 209, 0.3);
+        }
+
+        body.light-mode .btn-primary:hover {
+            box-shadow: 0 6px 20px rgba(107, 155, 209, 0.4);
+        }
+
+        body.dark-mode .btn-primary {
+            box-shadow: 0 4px 15px rgba(92, 74, 219, 0.3);
+        }
+
+        body.dark-mode .btn-primary:hover {
+            box-shadow: 0 8px 24px rgba(92, 74, 219, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #A8D5BA 0%, #93C9A8 100%);
+            color: white;
+            border: none;
+        }
+
+        body.dark-mode .btn-success {
+            background: linear-gradient(135deg, var(--light-blue) 0%, #8fc9a2 100%);
+            color: #2e2b33;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+        }
+
+        body.light-mode .btn-success {
+            box-shadow: 0 4px 15px rgba(168, 213, 186, 0.3);
+        }
+
+        body.dark-mode .btn-success {
+            box-shadow: 0 4px 15px rgba(187, 221, 178, 0.3);
+        }
+
+        .crisis-box {
+            background: rgba(252, 129, 129, 0.1);
+            border: 1px solid rgba(252, 129, 129, 0.3);
+            border-left: 4px solid #fc8181;
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: 32px;
+        }
+
+        .crisis-box p {
+            margin: 0;
+            color: var(--primary-text);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .crisis-box strong {
+            color: #fc8181;
+        }
+
+        .crisis-box a {
+            color: #fc8181;
+            font-weight: 600;
+        }
+
+        .final-disclaimer {
+            margin-top: 28px;
+            text-align: center;
+            color: var(--secondary-text);
+            font-size: 14px;
+            line-height: 1.6;
+            font-style: italic;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            
+            button, a {
+                display: none !important;
+            }
+            
+            .result-card {
+                box-shadow: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="light-mode">
+
+<div class="container">
+    <div class="header">
+        <div class="header-content">
+            <h1>🎯 Your Assessment Results</h1>
+            <p class="intro-text">Thank you for taking the time to complete this assessment. Here's what your responses reveal about your current well-being.</p>
+        </div>
+        <div style="display:flex;gap:4px;align-items:center;">
+            <a href="{{ url_for('mental_health_assessment') }}" class="back-btn">←</a>
+            <button class="theme-toggle" onclick="window.location.href='{{ url_for('therapist_finder') }}'" title="Find Therapist">
+                <span>🩺</span>
+            </button>
+            <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+                <span id="theme-icon">🌙</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="result-card">
+        <h2 class="section-title">📊 Your Scores</h2>
+        
+        {% for scale, score in scores.items() %}
+            <div class="result-item" style="animation-delay: {{ loop.index0 * 0.1 }}s;">
+                <p class="scale-name">{{ scale.replace("_", " ").title() }}</p>
+                <p class="score-info">Score: {{ score }} – 
+                    <span class="severity-{{ interpretation[scale].lower().replace(' ', '-') }}">
+                        {{ interpretation[scale] }}
+                    </span>
+                </p>
+            </div>
+        {% endfor %}
+
+        <div class="disclaimer-box">
+            <p>
+                <strong>🩺 Understanding Your Results:</strong><br>
+                These scores provide insight into your recent experiences with depression, anxiety, and stress. 
+                {% if interpretation.values()|select("in", ["Severe", "Extremely Severe"])|list|length > 0 %}
+                    <strong style="color: #fc8181;">We strongly encourage you to reach out to a mental health professional.</strong>
+                {% elif interpretation.values()|select("in", ["Moderate"])|list|length > 0 %}
+                    Consider speaking with a mental health professional if these feelings persist or interfere with daily life.
+                {% else %}
+                    Continue to monitor your well-being and practice self-care.
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="next-steps-box">
+            <p class="next-steps-title">💡 What's Next?</p>
+            <p class="next-steps-text">
+                Remember: This is just a snapshot of your current state. Mental health fluctuates, and seeking support is a sign of strength.
+            </p>
+            
+            <div class="button-group">
+                <a href="{{ url_for('mental_health_assessment') }}" class="btn btn-primary">
+                    ← Take Assessment Again
+                </a>
+                <button onclick="window.print()" class="btn btn-success">
+                    🖨️ Print Results
+                </button>
+            </div>
+        </div>
+
+        <div class="crisis-box">
+            <p>
+                <strong>⚠️ Crisis Resources:</strong><br>
+                If you're in crisis or having thoughts of self-harm:<br>
+                • <strong>National Suicide Prevention Lifeline:</strong> 988 or 1-800-273-8255<br>
+                • <strong>Crisis Text Line:</strong> Text HOME to 741741<br>
+                • <strong>International:</strong> Visit <a href="https://findahelpline.com" target="_blank">findahelpline.com</a>
+            </p>
+        </div>
+
+        <p class="final-disclaimer">
+            <strong>Important Disclaimer:</strong> This assessment is not a diagnostic tool and should not replace professional mental health advice, diagnosis, or treatment. 
+            Always seek the advice of a qualified mental health provider with any questions you may have regarding your mental health.
+        </p>
+    </div>
+</div>
+
+<script>
+    // Theme Toggle Function
+    function toggleTheme() {
+        const body = document.body;
+        const themeIcon = document.getElementById('theme-icon');
+        
+        body.classList.toggle('light-mode');
+        body.classList.toggle('dark-mode');
+        
+        if (body.classList.contains('dark-mode')) {
+            themeIcon.textContent = '☀️';
+            localStorage.setItem('theme', 'dark');
+        } else {
+            themeIcon.textContent = '🌙';
+            localStorage.setItem('theme', 'light');
+        }
+    }
+
+    // Load theme preference on page load
+    window.addEventListener('DOMContentLoaded', function() {
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        const body = document.body;
+        const themeIcon = document.getElementById('theme-icon');
+        
+        body.classList.remove('light-mode', 'dark-mode');
+        body.classList.add(savedTheme + '-mode');
+        
+        themeIcon.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+    });
+</script>
+
+</body>
+</html>
